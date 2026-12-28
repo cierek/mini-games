@@ -1,0 +1,1611 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Games</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #e9ecff;
+        --bg-dot: #c9cffb;
+        --panel: #ffffff;
+        --panel-soft: #f4f5ff;
+        --ink: #1c1c3d;
+        --ink-soft: #55557a;
+        --line: #1c1c3d;
+        --coral: #ff5a5f;
+        --coral-dark: #d93a40;
+        --teal: #00a99d;
+        --teal-dark: #00796f;
+        --yellow: #ffc531;
+        --purple: #6c5ce7;
+        --shadow: rgba(28, 28, 61, 0.9);
+        --card-face: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12122b;
+          --bg-dot: #23234d;
+          --panel: #1e1e42;
+          --panel-soft: #262656;
+          --ink: #f2f2ff;
+          --ink-soft: #b9b9dd;
+          --line: #0a0a1e;
+          --shadow: rgba(0, 0, 0, 0.85);
+          --card-face: #f7f7ff;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--bg-dot) 1.6px, transparent 1.7px);
+        background-size: 26px 26px;
+      }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 26px 18px 44px; }
+      h1, h2, .display { font-family: "Fredoka", "Nunito", system-ui, sans-serif; }
+      .intro h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.1rem); font-weight: 700; line-height: 1.05; letter-spacing: 0.01em; }
+      .intro h1 .pop { color: var(--coral); }
+      .intro p { margin: 10px 0 0; font-size: 1.05rem; font-weight: 700; color: var(--ink-soft); max-width: 34rem; }
+      .intro-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; }
+      .intro-row .intro-text { flex: 1 1 280px; }
+      .sound-toggle {
+        appearance: none; cursor: pointer; font: inherit; font-weight: 900; font-size: 1rem;
+        border: 2.5px solid var(--line); border-radius: 999px; padding: 10px 20px;
+        background: var(--yellow); color: #1c1c3d; box-shadow: 3px 3px 0 var(--shadow);
+        transition: transform 0.1s ease, box-shadow 0.1s ease; white-space: nowrap; margin-top: 6px;
+      }
+      .sound-toggle:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
+      .sound-toggle:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+      .sound-toggle[aria-pressed="false"] { background: var(--panel); color: var(--ink-soft); }
+
+      /* ---------- game picker ---------- */
+      .picker {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+        margin: 26px 0 20px;
+      }
+      .pick {
+        display: flex; flex-direction: column;
+        appearance: none; cursor: pointer; text-align: left; padding: 0; overflow: hidden;
+        font: inherit; color: var(--ink); background: var(--panel);
+        border: 2.5px solid var(--line); border-radius: 18px;
+        box-shadow: 4px 4px 0 var(--shadow);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .pick:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--shadow); }
+      .pick:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
+      .pick:focus-visible, button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+      .pick .scene { display: block; flex: none; width: 100%; height: 82px; border-bottom: 2.5px solid var(--line); }
+      .pick .scene svg { display: block; width: 100%; height: 100%; }
+      .pick .pick-body { display: block; flex: 1; width: 100%; padding: 10px 12px 12px; }
+      .pick .pick-name { display: block; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.06rem; line-height: 1.15; }
+      .pick .pick-desc { display: block; margin-top: 3px; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
+      .pick[aria-pressed="true"] { color: #1c1c3d; }
+      .pick[aria-pressed="true"] .pick-body { background: var(--yellow); }
+      .pick[aria-pressed="true"] .pick-desc { color: #4a4420; }
+      @media (max-width: 720px) {
+        .picker { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .pick .scene { height: 68px; }
+        .picker .pick:last-child { grid-column: span 2; }
+        .picker .pick:last-child .scene { height: 56px; }
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        background: var(--panel); border: 2.5px solid var(--line); border-radius: 22px;
+        box-shadow: 6px 6px 0 var(--shadow); padding: 20px;
+      }
+      .stage[hidden] { display: none; }
+      .stage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 14px; }
+      .stage-head h2 { margin: 0; font-size: 1.55rem; font-weight: 600; }
+      .stage-head .how { margin: 0; font-weight: 700; color: var(--ink-soft); font-size: 0.98rem; }
+      .stage-head .spacer { flex: 1; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--panel-soft); border: 2px solid var(--line); border-radius: 999px;
+        padding: 4px 12px; font-weight: 900; font-size: 0.92rem; white-space: nowrap;
+      }
+      .btn {
+        appearance: none; cursor: pointer; font: inherit; font-weight: 900;
+        border: 2.5px solid var(--line); border-radius: 14px; padding: 10px 18px;
+        background: var(--panel); color: var(--ink);
+        box-shadow: 3px 3px 0 var(--shadow);
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
+      }
+      .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
+      .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+      .btn.primary { background: var(--purple); color: #fff; }
+      .status { min-height: 1.5em; margin: 14px 0 0; text-align: center; font-weight: 900; font-size: 1.05rem; }
+      .tip { margin: 18px 4px 0; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: 0.92rem; }
+
+      /* ---------- car ---------- */
+      .canvas-wrap { position: relative; border: 2.5px solid var(--line); border-radius: 16px; overflow: hidden; background: #aee3ff; }
+      .canvas-wrap canvas { display: block; width: 100%; height: auto; }
+      #car-canvas { aspect-ratio: 2 / 1; touch-action: none; }
+      .hud {
+        position: absolute; top: 10px; z-index: 2;
+        background: rgba(255,255,255,0.92); color: #1c1c3d;
+        border: 2px solid #1c1c3d; border-radius: 999px; padding: 3px 12px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 0.98rem;
+      }
+      .hud.speed { right: 10px; }
+      .hud.dist { left: 10px; }
+      .pedals { display: flex; gap: 14px; margin-top: 16px; }
+      .pedal {
+        flex: 1; appearance: none; cursor: pointer; min-height: 68px;
+        font-family: "Fredoka", sans-serif; font-size: 1.45rem; font-weight: 700; letter-spacing: 0.04em;
+        color: #fff; border: 2.5px solid var(--line); border-radius: 18px;
+        box-shadow: 0 6px 0 var(--shadow);
+        user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent;
+      }
+      .pedal small { display: block; font-family: "Nunito", sans-serif; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em; opacity: 0.9; }
+      .pedal.slower { background: var(--teal); }
+      .pedal.faster { background: var(--coral); }
+      .pedal.pressed { transform: translateY(5px); box-shadow: 0 1px 0 var(--shadow); filter: brightness(1.12); }
+
+      /* ---------- match shapes ---------- */
+      .match-area { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 0 2px; }
+      .prompt { margin: 0 0 6px; font-family: "Fredoka", sans-serif; font-size: clamp(1.5rem, 5vw, 2.1rem); font-weight: 600; text-align: center; }
+      .prompt .p-color { font-weight: 700; }
+      .hear { margin-bottom: 14px; border-radius: 999px; padding: 7px 16px; }
+      .target-ring {
+        position: relative; width: 168px; height: 168px; border-radius: 50%;
+        border: 3.5px dashed var(--purple); background: var(--panel-soft);
+        display: grid; place-items: center;
+      }
+      .target-ring svg { width: 118px; height: 118px; }
+      .target-ring.celebrate { animation: bounce 0.7s ease; border-style: solid; border-color: var(--teal); }
+      @keyframes bounce {
+        0% { transform: scale(1); } 35% { transform: scale(1.14) rotate(-3deg); }
+        65% { transform: scale(0.96) rotate(2deg); } 100% { transform: scale(1); }
+      }
+      .options { display: flex; gap: 16px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+      .option {
+        appearance: none; cursor: pointer; width: 124px; height: 124px; padding: 14px;
+        background: var(--card-face); border: 2.5px solid var(--line); border-radius: 22px;
+        box-shadow: 4px 4px 0 var(--shadow);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .option:hover { transform: translateY(-3px); }
+      .option svg { width: 100%; height: 100%; display: block; }
+      .option.wrong { animation: wobble 0.45s ease; }
+      .option.right { background: #d9f7e8; border-color: var(--teal-dark); transform: scale(1.07); }
+      .option.hint { animation: hintpulse 0.9s ease 2; }
+      @keyframes wobble {
+        0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); }
+        55% { transform: rotate(4deg); } 80% { transform: rotate(-2deg); }
+      }
+      @keyframes hintpulse {
+        0%, 100% { box-shadow: 4px 4px 0 var(--shadow); }
+        50% { box-shadow: 0 0 0 6px var(--yellow), 4px 4px 0 var(--shadow); }
+      }
+      .burst-star {
+        position: absolute; left: 50%; top: 42%; z-index: 3; pointer-events: none;
+        font-size: 26px; line-height: 1; animation: burst 0.95s ease-out forwards;
+      }
+      @keyframes burst {
+        0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
+        100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(160deg); opacity: 0; }
+      }
+      @media (max-width: 480px) {
+        .option { width: 88px; height: 88px; padding: 10px; border-radius: 18px; }
+        .options { gap: 10px; flex-wrap: nowrap; }
+        .target-ring { width: 140px; height: 140px; }
+        .target-ring svg { width: 98px; height: 98px; }
+      }
+
+      /* ---------- memory ---------- */
+      .memory-grid {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+        max-width: 520px; margin: 0 auto;
+      }
+      .mcard {
+        appearance: none; cursor: pointer; padding: 0; background: none; border: none;
+        aspect-ratio: 3 / 4; perspective: 600px; -webkit-tap-highlight-color: transparent;
+      }
+      .mcard-inner {
+        position: relative; display: block; width: 100%; height: 100%;
+        transform-style: preserve-3d; transition: transform 0.45s ease;
+      }
+      .mcard.flipped .mcard-inner { transform: rotateY(180deg); }
+      .mface {
+        position: absolute; inset: 0; display: grid; place-items: center;
+        border: 2.5px solid var(--line); border-radius: 16px;
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        box-shadow: 3px 3px 0 var(--shadow);
+      }
+      .mface.back {
+        background-color: var(--purple);
+        background-image: radial-gradient(rgba(255,255,255,0.55) 3px, transparent 3.6px);
+        background-size: 22px 22px; background-position: 6px 6px;
+        color: #fff; font-family: "Fredoka", sans-serif; font-size: 1.9rem; font-weight: 700;
+      }
+      .mface.front { background: var(--card-face); transform: rotateY(180deg); font-size: clamp(2rem, 8vw, 3rem); line-height: 1; }
+      .mcard.matched .mface.front { background: #d9f7e8; border-color: var(--teal-dark); }
+      .mcard:disabled { cursor: default; }
+
+      /* ---------- snake ---------- */
+      .snake-wrap { max-width: 440px; margin: 0 auto; background: #17351f; }
+      #snake-canvas { aspect-ratio: 1 / 1; touch-action: none; }
+      .snake-controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; margin-top: 16px; }
+      .dpad {
+        display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px);
+        gap: 8px; justify-content: center; margin: 18px auto 0; width: max-content;
+      }
+      .dpad button {
+        appearance: none; cursor: pointer; font-size: 1.35rem; font-weight: 900;
+        background: var(--panel-soft); color: var(--ink);
+        border: 2.5px solid var(--line); border-radius: 16px; box-shadow: 3px 3px 0 var(--shadow);
+        user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent;
+      }
+      .dpad button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+      .dpad .up { grid-area: 1 / 2; } .dpad .left { grid-area: 2 / 1; }
+      .dpad .right { grid-area: 2 / 3; } .dpad .down { grid-area: 3 / 2; }
+      .dpad .hub { grid-area: 2 / 2; display: grid; place-items: center; font-size: 1.3rem; color: var(--ink-soft); }
+
+      /* ---------- counting ---------- */
+      .count-area { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 0 2px; }
+      .count-display {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+        gap: 10px 16px; min-height: 150px; width: 100%; padding: 14px 8px;
+        background: var(--panel-soft); border: 2.5px dashed var(--purple); border-radius: 20px;
+      }
+      .count-display.celebrate { animation: bounce 0.7s ease; border-style: solid; border-color: var(--teal); }
+      .count-obj {
+        position: relative; appearance: none; cursor: pointer; padding: 4px;
+        width: 104px; height: 104px; background: none; border: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.15s ease;
+      }
+      .count-obj svg { width: 100%; height: 100%; display: block; filter: drop-shadow(3px 4px 0 rgba(28,28,61,0.25)); }
+      .count-obj:active { transform: scale(0.92); }
+      .count-obj.counted { transform: scale(1.12) rotate(-4deg); cursor: default; }
+      .count-obj .num-badge {
+        position: absolute; top: -8px; right: -8px; z-index: 2;
+        width: 40px; height: 40px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: var(--yellow); color: #1c1c3d; border: 2.5px solid var(--line);
+        font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.35rem;
+        transform: scale(0); transition: transform 0.18s ease;
+      }
+      .count-obj.counted .num-badge { transform: scale(1); }
+      .sum-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 46%; }
+      .sum-obj { width: 72px; height: 72px; }
+      .sum-obj svg { width: 100%; height: 100%; display: block; filter: drop-shadow(2px 3px 0 rgba(28,28,61,0.25)); }
+      .sum-sign {
+        font-family: "Fredoka", sans-serif; font-weight: 700;
+        font-size: clamp(2.2rem, 8vw, 3.4rem); line-height: 1; color: var(--ink);
+      }
+      .sum-q { color: var(--purple); }
+      .answers { display: flex; gap: 16px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+      .answer-btn {
+        appearance: none; cursor: pointer; width: 104px; min-height: 104px; padding: 8px 6px 10px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        background: var(--card-face); color: #1c1c3d; border: 2.5px solid var(--line); border-radius: 22px;
+        box-shadow: 4px 4px 0 var(--shadow);
+        font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 2.7rem; line-height: 1;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .answer-btn:hover { transform: translateY(-3px); }
+      .answer-btn .dots { display: flex; gap: 5px; min-height: 12px; }
+      .answer-btn .dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--coral); display: block; }
+      .answer-btn.wrong { animation: wobble 0.45s ease; }
+      .answer-btn.right { background: #d9f7e8; border-color: var(--teal-dark); transform: scale(1.1); }
+      .answer-btn.hint { animation: hintpulse 0.9s ease 2; }
+      @media (max-width: 480px) {
+        .count-obj { width: 84px; height: 84px; }
+        .sum-obj { width: 56px; height: 56px; }
+        .sum-group { max-width: 42%; }
+        .answer-btn { width: 88px; min-height: 92px; font-size: 2.3rem; }
+        .answers { gap: 10px; flex-wrap: nowrap; }
+        .count-display { min-height: 128px; gap: 8px 10px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pick, .btn, .option, .mcard-inner, .count-obj, .answer-btn { transition: none; }
+        .target-ring.celebrate, .option.wrong, .option.hint,
+        .count-display.celebrate, .answer-btn.wrong, .answer-btn.hint { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="intro">
+        <div class="intro-row">
+          <div class="intro-text">
+            <h1>Pick a game <span class="pop">and play</span></h1>
+            <p>Five little games in one place — drive the hills, match colours and shapes, count and add, flip the pairs, and feed the snake. Music starts with your first tap.</p>
+          </div>
+          <button class="sound-toggle" id="btn-sound" type="button" aria-pressed="true">🔊 Sound on</button>
+        </div>
+      </header>
+
+      <nav class="picker" aria-label="Choose a game">
+        <button class="pick" type="button" data-game="car" aria-pressed="true">
+          <span class="scene" aria-hidden="true">
+            <svg viewBox="0 0 200 82" preserveAspectRatio="none">
+              <rect width="200" height="82" fill="#aee3ff"/>
+              <circle cx="168" cy="18" r="11" fill="#ffc531"/>
+              <path d="M0 58 Q50 30 100 52 T200 44 V82 H0 Z" fill="#57b368"/>
+              <path d="M0 58 Q50 30 100 52 T200 44" fill="none" stroke="#3a3f4a" stroke-width="7"/>
+              <g transform="translate(72 30) rotate(-8)">
+                <rect x="-24" y="-8" width="48" height="15" rx="6" fill="#ff5a5f"/>
+                <path d="M-13 -8 L-7 -19 H11 L18 -8 Z" fill="#ff5a5f"/>
+                <rect x="-5" y="-17" width="13" height="8" rx="2" fill="#cdeffd"/>
+                <circle cx="-14" cy="8" r="7" fill="#1c1c3d"/><circle cx="15" cy="8" r="7" fill="#1c1c3d"/>
+                <circle cx="-14" cy="8" r="3" fill="#fff"/><circle cx="15" cy="8" r="3" fill="#fff"/>
+              </g>
+            </svg>
+          </span>
+          <span class="pick-body">
+            <span class="pick-name">Car Up &amp; Down</span>
+            <span class="pick-desc">Hold FASTER or SLOWER over the hills</span>
+          </span>
+        </button>
+
+        <button class="pick" type="button" data-game="match" aria-pressed="false">
+          <span class="scene" aria-hidden="true">
+            <svg viewBox="0 0 200 82" preserveAspectRatio="none">
+              <rect width="200" height="82" fill="#fff3d6"/>
+              <circle cx="42" cy="42" r="24" fill="#ff5a5f" stroke="#1c1c3d" stroke-width="3"/>
+              <path d="M100 16 L126 64 H74 Z" fill="#ffc531" stroke="#1c1c3d" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M158 14 L166 34 L187 35 L170 48 L176 69 L158 56 L140 69 L146 48 L129 35 L150 34 Z" fill="#6c5ce7" stroke="#1c1c3d" stroke-width="3" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="pick-body">
+            <span class="pick-name">Colours &amp; Shapes</span>
+            <span class="pick-desc">Tap the matching one — it says the name</span>
+          </span>
+        </button>
+
+        <button class="pick" type="button" data-game="counting" aria-pressed="false">
+          <span class="scene" aria-hidden="true">
+            <svg viewBox="0 0 200 82" preserveAspectRatio="none">
+              <rect width="200" height="82" fill="#ffe9f2"/>
+              <g stroke="#1c1c3d" stroke-width="3">
+                <circle cx="38" cy="46" r="20" fill="#ff5a5f"/>
+                <circle cx="92" cy="46" r="20" fill="#ff5a5f"/>
+                <circle cx="162" cy="46" r="20" fill="#3a86ff"/>
+              </g>
+              <path d="M38 27 q1 -8 8 -11 M92 27 q1 -8 8 -11 M162 27 q1 -8 8 -11" stroke="#7a4a2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M46 16 q10 -6 14 3 q-9 6 -14 -3 M100 16 q10 -6 14 3 q-9 6 -14 -3 M170 16 q10 -6 14 3 q-9 6 -14 -3" fill="#2ec46b"/>
+              <text x="65" y="58" font-size="30" text-anchor="middle" fill="#1c1c3d" font-family="Fredoka, sans-serif" font-weight="700">+</text>
+              <text x="127" y="58" font-size="30" text-anchor="middle" fill="#1c1c3d" font-family="Fredoka, sans-serif" font-weight="700">=</text>
+            </svg>
+          </span>
+          <span class="pick-body">
+            <span class="pick-name">Count &amp; Add</span>
+            <span class="pick-desc">Tap, count out loud, and add up to 5</span>
+          </span>
+        </button>
+
+        <button class="pick" type="button" data-game="memory" aria-pressed="false">
+          <span class="scene" aria-hidden="true">
+            <svg viewBox="0 0 200 82" preserveAspectRatio="none">
+              <rect width="200" height="82" fill="#e3dcff"/>
+              <g stroke="#1c1c3d" stroke-width="3">
+                <rect x="22" y="14" width="38" height="54" rx="7" fill="#6c5ce7"/>
+                <rect x="68" y="14" width="38" height="54" rx="7" fill="#ffffff"/>
+                <rect x="114" y="14" width="38" height="54" rx="7" fill="#6c5ce7"/>
+                <rect x="152" y="14" width="38" height="54" rx="7" fill="#ffffff" transform="rotate(6 171 41)"/>
+              </g>
+              <text x="87" y="55" font-size="30" text-anchor="middle" fill="#ff5a5f">♥</text>
+              <text x="171" y="55" font-size="28" text-anchor="middle" fill="#00a99d" transform="rotate(6 171 41)">★</text>
+              <text x="41" y="56" font-size="26" text-anchor="middle" fill="#ffffff" font-family="Fredoka, sans-serif" font-weight="700">?</text>
+              <text x="133" y="56" font-size="26" text-anchor="middle" fill="#ffffff" font-family="Fredoka, sans-serif" font-weight="700">?</text>
+            </svg>
+          </span>
+          <span class="pick-body">
+            <span class="pick-name">Memory Pairs</span>
+            <span class="pick-desc">Flip the cards and find all six pairs</span>
+          </span>
+        </button>
+
+        <button class="pick" type="button" data-game="snake" aria-pressed="false">
+          <span class="scene" aria-hidden="true">
+            <svg viewBox="0 0 200 82" preserveAspectRatio="none">
+              <rect width="200" height="82" fill="#17351f"/>
+              <path d="M18 62 H86 Q104 62 104 44 Q104 26 122 26 H150" fill="none" stroke="#3ddc74" stroke-width="15" stroke-linecap="round"/>
+              <circle cx="152" cy="26" r="11" fill="#3ddc74"/>
+              <circle cx="155" cy="22" r="2.6" fill="#17351f"/>
+              <path d="M163 26 h12 M175 26 l6 -5 M175 26 l6 5" stroke="#ff5a5f" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="42" cy="26" r="10" fill="#ff5a5f"/>
+              <path d="M42 17 q2 -7 9 -8 q-1 7 -9 8" fill="#3ddc74"/>
+            </svg>
+          </span>
+          <span class="pick-body">
+            <span class="pick-name">Snake</span>
+            <span class="pick-desc">Eat the apples, don't bite yourself</span>
+          </span>
+        </button>
+      </nav>
+
+      <!-- ============ CAR ============ -->
+      <section class="stage" id="panel-car" data-panel="car" aria-label="Car Up and Down game">
+        <div class="stage-head">
+          <h2>Car Up &amp; Down</h2>
+          <p class="how">Hold a pedal — the car slows on climbs and rolls faster downhill.</p>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="car-canvas" aria-label="A red car driving over rolling green hills"></canvas>
+          <span class="hud dist" id="car-dist">0 m</span>
+          <span class="hud speed" id="car-speed">0 km/h</span>
+        </div>
+        <div class="pedals">
+          <button class="pedal slower" id="btn-slower" type="button" aria-label="Hold to go slower">SLOWER<small>hold · or ← key</small></button>
+          <button class="pedal faster" id="btn-faster" type="button" aria-label="Hold to go faster">FASTER<small>hold · or → key</small></button>
+        </div>
+      </section>
+
+      <!-- ============ MATCH ============ -->
+      <section class="stage" id="panel-match" data-panel="match" aria-label="Colours and shapes matching game" hidden>
+        <div class="stage-head">
+          <h2>Colours &amp; Shapes</h2>
+          <p class="how">Tap the one that matches.</p>
+          <span class="spacer"></span>
+          <span class="chip" id="match-stars" aria-label="Stars won">★ 0</span>
+        </div>
+        <div class="match-area" id="match-area">
+          <p class="prompt" id="match-prompt">Find the…</p>
+          <button class="btn hear" id="btn-hear" type="button">🔊 Hear it</button>
+          <div class="target-ring" id="target-ring" aria-hidden="true"></div>
+          <div class="options" id="match-options"></div>
+          <p class="status" id="match-status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ COUNTING ============ -->
+      <section class="stage" id="panel-counting" data-panel="counting" aria-label="Counting and adding game" hidden>
+        <div class="stage-head">
+          <h2>Count &amp; Add</h2>
+          <p class="how">Tap each one to count, then add them up.</p>
+        </div>
+        <div class="count-area" id="count-area">
+          <p class="prompt" id="count-prompt">Tap and count!</p>
+          <button class="btn hear" id="btn-count-hear" type="button">🔊 Hear it</button>
+          <div class="count-display" id="count-display"></div>
+          <div class="answers" id="count-answers"></div>
+          <p class="status" id="count-status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ MEMORY ============ -->
+      <section class="stage" id="panel-memory" data-panel="memory" aria-label="Memory pairs game" hidden>
+        <div class="stage-head">
+          <h2>Memory Pairs</h2>
+          <p class="how">Flip two cards. Same symbol? They stay.</p>
+          <span class="spacer"></span>
+          <span class="chip" id="memory-score">Pairs 0 / 6 · Moves 0</span>
+          <button class="btn" id="btn-memory-restart" type="button">Shuffle again</button>
+        </div>
+        <div class="memory-grid" id="memory-grid"></div>
+        <p class="status" id="memory-status" aria-live="polite"></p>
+      </section>
+
+      <!-- ============ SNAKE ============ -->
+      <section class="stage" id="panel-snake" data-panel="snake" aria-label="Snake game" hidden>
+        <div class="stage-head">
+          <h2>Snake</h2>
+          <p class="how">Arrows, WASD, swipe, or the pad below.</p>
+          <span class="spacer"></span>
+          <span class="chip" id="snake-score">Apples 0</span>
+        </div>
+        <div class="canvas-wrap snake-wrap">
+          <canvas id="snake-canvas" aria-label="Snake game board"></canvas>
+        </div>
+        <div class="snake-controls">
+          <button class="btn primary" id="btn-snake-start" type="button">▶ Start</button>
+          <button class="btn" id="btn-snake-restart" type="button">Restart</button>
+        </div>
+        <p class="status" id="snake-status" aria-live="polite">Press Start when you're ready.</p>
+        <div class="dpad" aria-label="Direction pad">
+          <button class="up" type="button" data-dir="up" aria-label="Up">▲</button>
+          <button class="left" type="button" data-dir="left" aria-label="Left">◀</button>
+          <span class="hub" aria-hidden="true">●</span>
+          <button class="right" type="button" data-dir="right" aria-label="Right">▶</button>
+          <button class="down" type="button" data-dir="down" aria-label="Down">▼</button>
+        </div>
+      </section>
+
+      <p class="tip">Tip: on a keyboard, the arrow keys drive the car and steer the snake, number keys answer in Count &amp; Add, and M turns the sound on or off.</p>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var activeGame = 'car';
+
+        function $(id) { return document.getElementById(id); }
+        function shuffle(arr) {
+          for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+          }
+          return arr;
+        }
+        function rand(n) { return Math.floor(Math.random() * n); }
+
+        /* ================= SOUND =================
+           Everything is synthesised live with WebAudio — no audio files.
+           The context is created/resumed on the first tap or key press,
+           which is what phones require before any sound may play. */
+        var Sound = (function () {
+          var ctx = null, master = null, musicBus = null, sfxBus = null;
+          var enabled = true, started = false;
+          var mood = 'car';
+          var step = 0, nextNoteTime = 0, timer = null;
+          var engine = null, nextBird = 0;
+
+          var TUNES = {
+            car:      { bpm: 132, wave: 'triangle', vol: 0.105, hat: 0.016,
+                        melody: [76,79,81,79,76,79,84,0, 81,79,76,74,72,74,76,0,
+                                 76,79,81,79,76,79,84,86, 84,81,79,76,74,76,72,0],
+                        roots: [48,53,48,55] },
+            match:    { bpm: 96, wave: 'sine', vol: 0.12, hat: 0,
+                        melody: [72,0,76,0,79,0,76,0, 81,0,79,0,76,0,74,0,
+                                 72,0,76,0,79,0,84,0, 79,0,76,0,74,0,72,0],
+                        roots: [48,53,48,55] },
+            counting: { bpm: 104, wave: 'sine', vol: 0.12, hat: 0,
+                        melody: [67,0,72,0,76,0,72,0, 74,0,76,0,79,0,76,0,
+                                 81,0,79,0,76,0,74,0, 72,0,74,0,72,0,0,0],
+                        roots: [48,53,48,55] },
+            memory:   { bpm: 84, wave: 'triangle', vol: 0.09, hat: 0,
+                        melody: [69,0,72,0,76,0,72,0, 65,0,69,0,72,0,69,0,
+                                 67,0,71,0,74,0,71,0, 64,0,67,0,69,0,0,0],
+                        roots: [45,41,43,40] },
+            snake:    { bpm: 144, wave: 'square', vol: 0.045, hat: 0.010,
+                        melody: [72,76,79,76,72,76,79,84, 81,79,76,79,81,0,79,0,
+                                 74,77,81,77,74,77,81,86, 84,81,79,76,74,0,72,0],
+                        roots: [48,45,50,43] }
+          };
+
+          function freq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+          function ensure() {
+            if (!enabled) return;
+            if (!ctx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return;
+              ctx = new AC();
+              master = ctx.createGain(); master.gain.value = 0.9;
+              var comp = ctx.createDynamicsCompressor();
+              master.connect(comp); comp.connect(ctx.destination);
+              musicBus = ctx.createGain(); musicBus.gain.value = 0.85; musicBus.connect(master);
+              sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+              started = true;
+              step = 0; nextNoteTime = ctx.currentTime + 0.08;
+              timer = setInterval(schedule, 80);
+            }
+            if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
+          }
+
+          function tone(dest, f, t, dur, type, vol, slideTo) {
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = type; o.frequency.setValueAtTime(f, t);
+            if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(slideTo, 1), t + dur);
+            g.gain.setValueAtTime(0, t);
+            g.gain.linearRampToValueAtTime(vol, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(dest);
+            o.start(t); o.stop(t + dur + 0.05);
+          }
+          var noiseBuf = null;
+          function noise(dest, t, dur, filterType, f, vol, slideTo) {
+            if (!noiseBuf) {
+              noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+              var d = noiseBuf.getChannelData(0);
+              for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            }
+            var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+            var flt = ctx.createBiquadFilter(); flt.type = filterType; flt.frequency.setValueAtTime(f, t);
+            if (slideTo) flt.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+            var g = ctx.createGain();
+            g.gain.setValueAtTime(0, t);
+            g.gain.linearRampToValueAtTime(vol, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(flt); flt.connect(g); g.connect(dest);
+            src.start(t); src.stop(t + dur + 0.05);
+          }
+
+          function schedule() {
+            if (!ctx || !enabled || document.hidden) return;
+            var tune = TUNES[mood] || TUNES.car;
+            var stepDur = 60 / tune.bpm / 2; /* eighth notes */
+            if (nextNoteTime < ctx.currentTime) nextNoteTime = ctx.currentTime + 0.05;
+            while (nextNoteTime < ctx.currentTime + 0.18) {
+              var t = nextNoteTime, s = step % 32, bar = Math.floor(s / 8);
+              var note = tune.melody[s];
+              if (note) tone(musicBus, freq(note), t, stepDur * 1.9, tune.wave, tune.vol);
+              if (s % 8 === 0) {
+                tone(musicBus, freq(tune.roots[bar]), t, stepDur * 7, 'sine', 0.11);
+                tone(musicBus, freq(tune.roots[bar] + 19), t, stepDur * 7, 'triangle', 0.028);
+              }
+              if (s % 8 === 4) tone(musicBus, freq(tune.roots[bar] + 7), t, stepDur * 3.5, 'sine', 0.07);
+              if (tune.hat && s % 2 === 1) noise(musicBus, t, 0.05, 'highpass', 7000, tune.hat);
+              step++;
+              nextNoteTime += stepDur;
+            }
+          }
+
+          /* --- car engine + wind + birdsong --- */
+          function ensureEngine() {
+            if (engine || !ctx) return;
+            var g = ctx.createGain(); g.gain.value = 0; g.connect(sfxBus);
+            var flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 500; flt.Q.value = 2;
+            flt.connect(g);
+            var saw = ctx.createOscillator(); saw.type = 'sawtooth'; saw.frequency.value = 60;
+            var sub = ctx.createOscillator(); sub.type = 'square'; sub.frequency.value = 30;
+            var subG = ctx.createGain(); subG.gain.value = 0.6;
+            saw.connect(flt); sub.connect(subG); subG.connect(flt);
+            saw.start(); sub.start();
+            if (!noiseBuf) noise(sfxBus, ctx.currentTime, 0.01, 'lowpass', 400, 0.0001);
+            var windSrc = ctx.createBufferSource(); windSrc.buffer = noiseBuf; windSrc.loop = true;
+            var windFlt = ctx.createBiquadFilter(); windFlt.type = 'bandpass'; windFlt.frequency.value = 700; windFlt.Q.value = 0.6;
+            var windG = ctx.createGain(); windG.gain.value = 0;
+            windSrc.connect(windFlt); windFlt.connect(windG); windG.connect(sfxBus);
+            windSrc.start();
+            engine = { gain: g, filter: flt, saw: saw, sub: sub, windGain: windG, windFilter: windFlt };
+          }
+          function birdChirp(t) {
+            var n = 2 + rand(3);
+            for (var i = 0; i < n; i++) {
+              var base = 2500 + Math.random() * 900;
+              tone(sfxBus, base, t + i * 0.16, 0.13, 'sine', 0.035, base * (1.25 + Math.random() * 0.2));
+            }
+          }
+          function carUpdate(speed, fasterHeld) {
+            if (!ctx || !enabled) return;
+            ensureEngine();
+            if (!engine) return;
+            var t = ctx.currentTime, ratio = Math.min(speed / 560, 1);
+            var f = 52 + speed * 0.24 + (fasterHeld ? 14 : 0);
+            engine.saw.frequency.setTargetAtTime(f, t, 0.08);
+            engine.sub.frequency.setTargetAtTime(f / 2, t, 0.08);
+            engine.filter.frequency.setTargetAtTime(380 + speed * 1.6, t, 0.1);
+            engine.gain.gain.setTargetAtTime(0.028 + ratio * 0.045, t, 0.12);
+            engine.windGain.gain.setTargetAtTime(ratio * ratio * 0.11, t, 0.2);
+            engine.windFilter.frequency.setTargetAtTime(500 + speed * 2.2, t, 0.2);
+            if (t > nextBird) { birdChirp(t + 0.05); nextBird = t + 5 + Math.random() * 8; }
+          }
+          function carStop() {
+            if (!engine || !ctx) return;
+            var t = ctx.currentTime;
+            engine.gain.gain.setTargetAtTime(0, t, 0.1);
+            engine.windGain.gain.setTargetAtTime(0, t, 0.1);
+          }
+
+          /* --- one-shot effects --- */
+          function ready() { return !!(ctx && enabled && ctx.state === 'running'); }
+          function seq(notes, type, vol, gap, dur) {
+            if (!ready()) return;
+            var t = ctx.currentTime + 0.01;
+            notes.forEach(function (m, i) { tone(sfxBus, freq(m), t + i * gap, dur, type, vol); });
+          }
+          var api = {
+            ensure: ensure,
+            get enabled() { return enabled; },
+            setMood: function (m) { if (TUNES[m]) mood = m; },
+            carUpdate: carUpdate,
+            carStop: carStop,
+            click: function () { if (ready()) tone(sfxBus, 720, ctx.currentTime, 0.09, 'triangle', 0.12, 520); },
+            pop: function (pitch) { if (ready()) tone(sfxBus, pitch || 560, ctx.currentTime, 0.16, 'sine', 0.22, (pitch || 560) * 1.7); },
+            boop: function () { if (ready()) tone(sfxBus, 210, ctx.currentTime, 0.28, 'sine', 0.16, 150); },
+            ding: function () { seq([88, 93], 'sine', 0.14, 0.09, 0.5); },
+            chime: function () { seq([72, 76, 79, 84], 'triangle', 0.18, 0.09, 0.55); },
+            fanfare: function () {
+              seq([72, 76, 79, 84, 79, 84], 'triangle', 0.2, 0.11, 0.6);
+              if (ready()) noise(sfxBus, ctx.currentTime, 0.5, 'highpass', 5000, 0.03);
+            },
+            flip: function () {
+              if (!ready()) return;
+              noise(sfxBus, ctx.currentTime, 0.18, 'bandpass', 900, 0.1, 2200);
+              tone(sfxBus, 500, ctx.currentTime, 0.1, 'triangle', 0.07, 700);
+            },
+            pair: function () { seq([79, 84], 'triangle', 0.18, 0.1, 0.5); },
+            eat: function (big) {
+              if (!ready()) return;
+              tone(sfxBus, 620, ctx.currentTime, 0.16, 'square', 0.07, 1250);
+              if (big) seq([84, 88, 91], 'triangle', 0.14, 0.07, 0.4);
+            },
+            gameOver: function () { seq([67, 64, 60, 55], 'triangle', 0.18, 0.17, 0.45); },
+            startJingle: function () { seq([72, 79, 84], 'triangle', 0.16, 0.09, 0.45); },
+            pauseJingle: function () { seq([79, 72], 'triangle', 0.13, 0.1, 0.4); },
+            setEnabled: function (v) {
+              enabled = v;
+              var btn = $('btn-sound');
+              btn.textContent = enabled ? '🔊 Sound on' : '🔇 Sound off';
+              btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+              if (!enabled) {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                carStop();
+                if (master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+              } else {
+                ensure();
+                if (master && ctx) master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.05);
+                api.click();
+              }
+            }
+          };
+          $('btn-sound').addEventListener('click', function () { api.setEnabled(!enabled); });
+          document.addEventListener('pointerdown', ensure, true);
+          document.addEventListener('keydown', ensure, true);
+          document.addEventListener('visibilitychange', function () {
+            if (!ctx) return;
+            if (document.hidden) { carStop(); if (ctx.state === 'running') ctx.suspend(); }
+            else if (enabled && started) ctx.resume();
+          });
+          return api;
+        })();
+
+        function speak(text) {
+          if (!Sound.enabled || !('speechSynthesis' in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            u.rate = 0.88; u.pitch = 1.12;
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* voice is a bonus, never a blocker */ }
+        }
+        function burstIn(area) {
+          if (reducedMotion || !area) return;
+          var glyphs = ['★', '✦', '♥', '●'];
+          var cols = ['#ffc531', '#ff5a5f', '#00a99d', '#6c5ce7', '#ff70a6'];
+          for (var i = 0; i < 16; i++) {
+            var el = document.createElement('span');
+            el.className = 'burst-star';
+            el.textContent = glyphs[rand(glyphs.length)];
+            el.style.color = cols[rand(cols.length)];
+            var ang = (i / 16) * Math.PI * 2 + Math.random() * 0.4;
+            var dist = 110 + Math.random() * 90;
+            el.style.setProperty('--tx', Math.cos(ang) * dist + 'px');
+            el.style.setProperty('--ty', Math.sin(ang) * dist - 30 + 'px');
+            area.appendChild(el);
+            (function (node) { setTimeout(function () { node.remove(); }, 1000); })(el);
+          }
+        }
+
+        /* ================= picker ================= */
+        var pickButtons = document.querySelectorAll('.pick');
+        pickButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () { selectGame(btn.getAttribute('data-game'), true); });
+        });
+        function selectGame(name, scroll) {
+          activeGame = name;
+          pickButtons.forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-game') === name ? 'true' : 'false');
+          });
+          document.querySelectorAll('[data-panel]').forEach(function (p) {
+            p.hidden = p.getAttribute('data-panel') !== name;
+          });
+          Sound.ensure();
+          Sound.click();
+          Sound.setMood(name);
+          if (name === 'car') { Car.start(); } else { Car.stop(); Sound.carStop(); }
+          if (name !== 'snake') { Snake.pause(); }
+          if (name === 'snake') { Snake.draw(); }
+          if (scroll) {
+            var panel = $('panel-' + name);
+            var rect = panel.getBoundingClientRect();
+            if (rect.top < 0 || rect.top > window.innerHeight * 0.55) {
+              panel.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+            }
+          }
+        }
+
+        /* ================= CAR ================= */
+        var Car = (function () {
+          var canvas = $('car-canvas'), ctx = canvas.getContext('2d');
+          var speedEl = $('car-speed'), distEl = $('car-dist');
+          var W = 800, H = 400, dpr = 1;
+          var worldX = 0, speed = 150, distance = 0, wheelSpin = 0, lastSign = 0;
+          var fasterHeld = false, slowerHeld = false;
+          var raf = null, lastT = 0;
+
+          function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            W = canvas.clientWidth || 800;
+            H = W / 2;
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+          }
+          function groundY(wx) {
+            var s = H / 400;
+            return H * 0.74 - (Math.sin(wx * 0.0038) * 52 + Math.sin(wx * 0.0105 + 1.7) * 22 + Math.sin(wx * 0.0015 + 0.5) * 34) * s;
+          }
+          function slopeAt(wx) { return (groundY(wx + 5) - groundY(wx - 5)) / 10; }
+          function rr(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+          }
+          function hash(n) { var x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
+
+          function draw() {
+            var s = H / 400;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            // sky
+            var sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, '#7ecbf2'); sky.addColorStop(0.65, '#bfe9ff'); sky.addColorStop(1, '#e8f8ff');
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+            // sun
+            ctx.fillStyle = '#ffc531';
+            ctx.beginPath(); ctx.arc(W - 64 * s, 58 * s, 30 * s, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,197,49,0.55)'; ctx.lineWidth = 7 * s;
+            ctx.beginPath(); ctx.arc(W - 64 * s, 58 * s, 40 * s, 0, Math.PI * 2); ctx.stroke();
+            // clouds (parallax)
+            ctx.fillStyle = 'rgba(255,255,255,0.95)';
+            for (var c = 0; c < 6; c++) {
+              var span = W + 260;
+              var cx = ((c * 337 + hash(c) * 140 - worldX * 0.25) % span + span) % span - 130;
+              var cy = (34 + hash(c + 40) * 66) * s, cs = (0.7 + hash(c + 80) * 0.6) * s;
+              ctx.beginPath();
+              ctx.arc(cx, cy, 24 * cs, 0, Math.PI * 2);
+              ctx.arc(cx + 26 * cs, cy + 4 * cs, 18 * cs, 0, Math.PI * 2);
+              ctx.arc(cx - 26 * cs, cy + 5 * cs, 17 * cs, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // far hills (parallax)
+            ctx.fillStyle = '#9fd8a8';
+            ctx.beginPath(); ctx.moveTo(0, H);
+            for (var x = 0; x <= W; x += 8) {
+              var wx = worldX * 0.45 + x;
+              ctx.lineTo(x, H * 0.66 - (Math.sin(wx * 0.004 + 2) * 30 + Math.sin(wx * 0.0013) * 22) * s);
+            }
+            ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+            // trees behind the road
+            var seg = 240;
+            var firstSeg = Math.floor((worldX - 80) / seg);
+            for (var i = firstSeg; i < firstSeg + Math.ceil(W / seg) + 2; i++) {
+              if (hash(i) < 0.3) continue;
+              var txWorld = i * seg + hash(i + 9) * 120;
+              var tx = txWorld - worldX + W * 0.32;
+              if (tx < -70 || tx > W + 70) continue;
+              var ty = groundY(txWorld);
+              var ts = (0.75 + hash(i + 20) * 0.6) * s;
+              ctx.fillStyle = '#7a4a2b';
+              ctx.fillRect(tx - 4 * ts, ty - 34 * ts, 8 * ts, 36 * ts);
+              ctx.fillStyle = hash(i + 30) > 0.5 ? '#2e8b57' : '#37a05f';
+              ctx.beginPath();
+              ctx.arc(tx, ty - 58 * ts, 26 * ts, 0, Math.PI * 2);
+              ctx.arc(tx - 18 * ts, ty - 40 * ts, 18 * ts, 0, Math.PI * 2);
+              ctx.arc(tx + 18 * ts, ty - 40 * ts, 18 * ts, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // ground
+            ctx.fillStyle = '#57b368';
+            ctx.beginPath(); ctx.moveTo(0, H);
+            for (var gx = 0; gx <= W; gx += 6) {
+              ctx.lineTo(gx, groundY(worldX + gx - W * 0.32));
+            }
+            ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+            // road
+            function roadPath() {
+              ctx.beginPath();
+              for (var rx = -10; rx <= W + 10; rx += 6) {
+                var ry = groundY(worldX + rx - W * 0.32);
+                if (rx === -10) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+              }
+            }
+            ctx.lineCap = 'round';
+            roadPath(); ctx.strokeStyle = '#3a3f4a'; ctx.lineWidth = 30 * s; ctx.stroke();
+            roadPath(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5 * s;
+            ctx.setLineDash([26 * s, 22 * s]); ctx.lineDashOffset = -(worldX % (48 * s)); ctx.stroke();
+            ctx.setLineDash([]);
+            // distance signposts every 250 m (= 12500 world units)
+            var signEvery = 12500;
+            var firstSign = Math.max(1, Math.floor((worldX - W) / signEvery));
+            for (var k = firstSign; k < firstSign + 3; k++) {
+              var sxWorld = k * signEvery;
+              var sx = sxWorld - worldX + W * 0.32;
+              if (sx < -60 || sx > W + 60) continue;
+              var sy = groundY(sxWorld);
+              ctx.fillStyle = '#7a4a2b';
+              ctx.fillRect(sx - 3 * s, sy - 64 * s, 6 * s, 52 * s);
+              ctx.fillStyle = '#ffffff';
+              rr(sx - 34 * s, sy - 96 * s, 68 * s, 34 * s, 7 * s); ctx.fill();
+              ctx.strokeStyle = '#1c1c3d'; ctx.lineWidth = 2.5 * s; ctx.stroke();
+              ctx.fillStyle = '#1c1c3d';
+              ctx.font = '700 ' + Math.round(19 * s) + 'px Fredoka, sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText((k * 250) + ' m', sx, sy - 78 * s);
+            }
+            // car
+            var carX = W * 0.32, carY = groundY(worldX);
+            var angle = Math.atan(slopeAt(worldX));
+            ctx.save();
+            ctx.translate(carX, carY - 17 * s);
+            ctx.rotate(angle);
+            ctx.scale(s, s);
+            // shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.18)';
+            ctx.beginPath(); ctx.ellipse(0, 16, 58, 8, 0, 0, Math.PI * 2); ctx.fill();
+            // body
+            ctx.fillStyle = '#ff5a5f';
+            rr(-56, -22, 112, 30, 13); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-34, -20); ctx.lineTo(-20, -44); ctx.quadraticCurveTo(-16, -50, -8, -50);
+            ctx.lineTo(22, -50); ctx.quadraticCurveTo(30, -50, 36, -42); ctx.lineTo(46, -20);
+            ctx.closePath(); ctx.fill();
+            // windows
+            ctx.fillStyle = '#cdeffd';
+            ctx.beginPath();
+            ctx.moveTo(-26, -24); ctx.lineTo(-15, -43); ctx.lineTo(2, -43); ctx.lineTo(2, -24); ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(8, -24); ctx.lineTo(8, -43); ctx.lineTo(21, -43); ctx.lineTo(34, -24); ctx.closePath(); ctx.fill();
+            // details
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath(); ctx.arc(52, -10, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#d93a40'; rr(-58, -14, 7, 9, 3); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.35)'; rr(-50, -19, 100, 6, 3); ctx.fill();
+            // wheels
+            [-34, 34].forEach(function (wx2) {
+              ctx.save(); ctx.translate(wx2, 10);
+              ctx.fillStyle = '#1c1c3d';
+              ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#e8e8f2';
+              ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+              ctx.rotate(wheelSpin);
+              ctx.strokeStyle = '#1c1c3d'; ctx.lineWidth = 3;
+              for (var sp = 0; sp < 3; sp++) {
+                ctx.beginPath();
+                ctx.moveTo(-7, 0); ctx.lineTo(7, 0);
+                ctx.stroke(); ctx.rotate(Math.PI / 3);
+              }
+              ctx.restore();
+            });
+            ctx.restore();
+          }
+
+          function frame(t) {
+            if (activeGame !== 'car') { raf = null; return; }
+            var dt = Math.min((t - lastT) / 1000, 0.05); lastT = t;
+            var accel = 0;
+            if (fasterHeld) accel += 300;
+            if (slowerHeld) accel -= 380;
+            accel += slopeAt(worldX) * 420;        // gravity: climbs slow you, descents speed you
+            accel -= (speed - 130) * 0.32;          // settle toward a gentle cruise
+            speed += accel * dt;
+            if (speed < 0) speed = 0;
+            if (speed > 560) speed = 560;
+            worldX += speed * dt;
+            distance += speed * dt / 50;
+            wheelSpin += speed * dt / (16 * (H / 400));
+            draw();
+            Sound.carUpdate(speed, fasterHeld);
+            var signIndex = Math.floor(distance / 250);
+            if (signIndex > lastSign) { lastSign = signIndex; Sound.ding(); }
+            speedEl.textContent = Math.round(speed / 4.2) + ' km/h';
+            distEl.textContent = Math.floor(distance) + ' m';
+            raf = requestAnimationFrame(frame);
+          }
+          function start() {
+            resize();
+            if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
+          }
+          function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } Sound.carStop(); }
+
+          function bindPedal(id, set) {
+            var el = $(id);
+            function on(e) { e.preventDefault(); Sound.ensure(); set(true); el.classList.add('pressed'); }
+            function off() { set(false); el.classList.remove('pressed'); }
+            el.addEventListener('pointerdown', on);
+            el.addEventListener('pointerup', off);
+            el.addEventListener('pointercancel', off);
+            el.addEventListener('pointerleave', off);
+            el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+            el.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') on(e); });
+            el.addEventListener('keyup', off);
+            el.addEventListener('blur', off);
+          }
+          bindPedal('btn-faster', function (v) { fasterHeld = v; });
+          bindPedal('btn-slower', function (v) { slowerHeld = v; });
+
+          window.addEventListener('resize', function () { if (activeGame === 'car') { resize(); draw(); } });
+          document.addEventListener('visibilitychange', function () {
+            if (document.hidden) stop();
+            else if (activeGame === 'car') start();
+          });
+
+          return {
+            start: start, stop: stop,
+            key: function (down, dir) {
+              if (dir === 'faster') { fasterHeld = down; $('btn-faster').classList.toggle('pressed', down); }
+              if (dir === 'slower') { slowerHeld = down; $('btn-slower').classList.toggle('pressed', down); }
+            }
+          };
+        })();
+
+        /* ================= MATCH ================= */
+        var Match = (function () {
+          var COLORS = [
+            { name: 'red', hex: '#ff5a5f', text: '#d93a40' }, { name: 'blue', hex: '#3a86ff', text: '#1f6ae0' },
+            { name: 'green', hex: '#2ec46b', text: '#178a47' }, { name: 'yellow', hex: '#ffc531', text: '#c47f02' },
+            { name: 'purple', hex: '#8b5cf6', text: '#7040d8' }, { name: 'orange', hex: '#ff8c42', text: '#d96a17' },
+            { name: 'pink', hex: '#ff70a6', text: '#dd4b83' }
+          ];
+          var SHAPES = ['circle', 'square', 'triangle', 'star', 'heart', 'diamond'];
+          var target = null, stars = 0, wrongCount = 0, locked = false, lastKey = '';
+
+          function shapeSVG(shape, hex) {
+            var inner = '';
+            var stroke = ' stroke="#1c1c3d" stroke-width="3.5" stroke-linejoin="round"';
+            if (shape === 'circle') inner = '<circle cx="50" cy="50" r="38" fill="' + hex + '"' + stroke + '/>';
+            else if (shape === 'square') inner = '<rect x="15" y="15" width="70" height="70" rx="10" fill="' + hex + '"' + stroke + '/>';
+            else if (shape === 'triangle') inner = '<path d="M50 12 L88 82 H12 Z" fill="' + hex + '"' + stroke + '/>';
+            else if (shape === 'diamond') inner = '<path d="M50 8 L86 50 L50 92 L14 50 Z" fill="' + hex + '"' + stroke + '/>';
+            else if (shape === 'star') inner = '<path d="M50 7 L61.8 38.2 L95 39.6 L68.6 60.4 L77.6 92.4 L50 74 L22.4 92.4 L31.4 60.4 L5 39.6 L38.2 38.2 Z" fill="' + hex + '"' + stroke + '/>';
+            else if (shape === 'heart') inner = '<path d="M50 86 C18 62 10 44 10 31 C10 17 20 9 32 9 C41 9 48 14 50 21 C52 14 59 9 68 9 C80 9 90 17 90 31 C90 44 82 62 50 86 Z" fill="' + hex + '"' + stroke + '/>';
+            return '<svg viewBox="0 0 100 100" aria-hidden="true">' + inner + '</svg>';
+          }
+          function comboKey(c) { return c.color.name + '-' + c.shape; }
+          function randomCombo() {
+            return { color: COLORS[rand(COLORS.length)], shape: SHAPES[rand(SHAPES.length)] };
+          }
+          function newRound() {
+            locked = false; wrongCount = 0;
+            do { target = randomCombo(); } while (comboKey(target) === lastKey);
+            lastKey = comboKey(target);
+            var options = [target];
+            var guard = 0;
+            while (options.length < 3 && guard++ < 200) {
+              var c = randomCombo();
+              var dup = options.some(function (o) { return comboKey(o) === comboKey(c); });
+              if (!dup) options.push(c);
+            }
+            shuffle(options);
+            $('match-prompt').innerHTML = 'Find the <span class="p-color" style="color:' +
+              target.color.text + '">' + target.color.name + '</span> ' + target.shape + '!';
+            var ring = $('target-ring');
+            ring.classList.remove('celebrate');
+            ring.innerHTML = shapeSVG(target.shape, target.color.hex);
+            $('match-status').textContent = '';
+            var box = $('match-options');
+            box.innerHTML = '';
+            options.forEach(function (opt) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'option';
+              b.setAttribute('aria-label', opt.color.name + ' ' + opt.shape);
+              b.innerHTML = shapeSVG(opt.shape, opt.color.hex);
+              b.addEventListener('click', function () { choose(b, opt); });
+              box.appendChild(b);
+            });
+          }
+          function burst() { burstIn($('match-area')); }
+          function choose(btn, opt) {
+            if (locked) return;
+            if (comboKey(opt) === comboKey(target)) {
+              locked = true;
+              btn.classList.add('right');
+              $('target-ring').classList.add('celebrate');
+              stars++;
+              $('match-stars').textContent = '★ ' + stars;
+              var name = target.color.name + ' ' + target.shape;
+              $('match-status').textContent = 'Yes! ' + name.charAt(0).toUpperCase() + name.slice(1) + '! 🎉';
+              Sound.chime();
+              speak(name.charAt(0).toUpperCase() + name.slice(1) + '! Well done!');
+              burst();
+              setTimeout(newRound, 1900);
+            } else {
+              wrongCount++;
+              btn.classList.remove('wrong');
+              void btn.offsetWidth;
+              btn.classList.add('wrong');
+              Sound.boop();
+              $('match-status').textContent = 'Nearly! Try another one.';
+              if (wrongCount >= 2) {
+                document.querySelectorAll('#match-options .option').forEach(function (o) {
+                  if (o.getAttribute('aria-label') === target.color.name + ' ' + target.shape) {
+                    o.classList.add('hint');
+                  }
+                });
+              }
+            }
+          }
+          $('btn-hear').addEventListener('click', function () {
+            if (!Sound.enabled) Sound.setEnabled(true);
+            Sound.ensure();
+            if (target) speak('Find the ' + target.color.name + ' ' + target.shape + '!');
+          });
+          newRound();
+          return {};
+        })();
+
+        /* ================= MEMORY ================= */
+        var Memory = (function () {
+          var PAIRS = [
+            { sym: '♥', color: '#ff5a5f', name: 'heart' },
+            { sym: '★', color: '#f5a300', name: 'star' },
+            { sym: '☾', color: '#6c5ce7', name: 'moon' },
+            { sym: '⚡', color: '#ff8c42', name: 'lightning bolt' },
+            { sym: '✿', color: '#ff70a6', name: 'flower' },
+            { sym: '●', color: '#00a99d', name: 'circle' }
+          ];
+          var first = null, lock = false, found = 0, moves = 0;
+
+          function updateScore() {
+            $('memory-score').textContent = 'Pairs ' + found + ' / 6 · Moves ' + moves;
+          }
+          function deal() {
+            first = null; lock = false; found = 0; moves = 0;
+            updateScore();
+            $('memory-status').textContent = '';
+            var deck = shuffle(PAIRS.concat(PAIRS).slice());
+            var grid = $('memory-grid');
+            grid.innerHTML = '';
+            deck.forEach(function (card) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'mcard';
+              b.setAttribute('aria-label', 'Face-down card');
+              b.innerHTML =
+                '<span class="mcard-inner">' +
+                  '<span class="mface back">?</span>' +
+                  '<span class="mface front" style="color:' + card.color + '">' + card.sym + '</span>' +
+                '</span>';
+              b.addEventListener('click', function () { flip(b, card); });
+              grid.appendChild(b);
+            });
+          }
+          function flip(btn, card) {
+            if (lock || btn.classList.contains('flipped')) return;
+            Sound.flip();
+            btn.classList.add('flipped');
+            btn.setAttribute('aria-label', card.name);
+            if (!first) { first = { btn: btn, card: card }; return; }
+            moves++;
+            if (first.card.sym === card.sym) {
+              first.btn.classList.add('matched');
+              btn.classList.add('matched');
+              first.btn.disabled = true; btn.disabled = true;
+              found++;
+              first = null;
+              updateScore();
+              if (found === 6) { Sound.fanfare(); } else { Sound.pair(); }
+              if (found === 6) {
+                $('memory-status').textContent = '🎉 All six pairs in ' + moves + ' moves! Shuffle and go again?';
+              } else {
+                $('memory-status').textContent = 'Pair found — ' + (6 - found) + ' to go.';
+              }
+            } else {
+              lock = true;
+              updateScore();
+              var a = first.btn;
+              first = null;
+              setTimeout(function () {
+                Sound.boop();
+                a.classList.remove('flipped'); btn.classList.remove('flipped');
+                a.setAttribute('aria-label', 'Face-down card');
+                btn.setAttribute('aria-label', 'Face-down card');
+                lock = false;
+              }, 850);
+            }
+          }
+          $('btn-memory-restart').addEventListener('click', function () { Sound.click(); deal(); });
+          deal();
+          return {};
+        })();
+
+        /* ================= SNAKE ================= */
+        var Snake = (function () {
+          var GRID = 18;
+          var canvas = $('snake-canvas'), ctx = canvas.getContext('2d');
+          var snake, dir, nextDir, food, score, alive, running, raf, lastStep;
+          var startBtn = $('btn-snake-start');
+
+          function reset() {
+            snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
+            dir = { x: 1, y: 0 }; nextDir = dir;
+            score = 0; alive = true; running = false;
+            placeFood();
+            updateScore();
+            startBtn.textContent = '▶ Start';
+            $('snake-status').textContent = "Press Start when you're ready.";
+            draw();
+          }
+          function placeFood() {
+            do {
+              food = { x: rand(GRID), y: rand(GRID) };
+            } while (snake.some(function (p) { return p.x === food.x && p.y === food.y; }));
+          }
+          function updateScore() { $('snake-score').textContent = 'Apples ' + score; }
+          function sizeCanvas() {
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var w = canvas.clientWidth || 440;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(w * dpr);
+            return { w: w, dpr: dpr };
+          }
+          function draw() {
+            var dim = sizeCanvas();
+            var cell = dim.w / GRID;
+            ctx.setTransform(dim.dpr, 0, 0, dim.dpr, 0, 0);
+            for (var y = 0; y < GRID; y++) {
+              for (var x = 0; x < GRID; x++) {
+                ctx.fillStyle = (x + y) % 2 ? '#1d4228' : '#17351f';
+                ctx.fillRect(x * cell, y * cell, cell + 1, cell + 1);
+              }
+            }
+            // apple
+            var fx = (food.x + 0.5) * cell, fy = (food.y + 0.5) * cell;
+            ctx.fillStyle = '#ff5a5f';
+            ctx.beginPath(); ctx.arc(fx, fy + cell * 0.06, cell * 0.36, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#7a4a2b'; ctx.lineWidth = Math.max(2, cell * 0.09);
+            ctx.beginPath(); ctx.moveTo(fx, fy - cell * 0.28); ctx.quadraticCurveTo(fx + cell * 0.05, fy - cell * 0.45, fx + cell * 0.16, fy - cell * 0.5); ctx.stroke();
+            ctx.fillStyle = '#3ddc74';
+            ctx.beginPath(); ctx.ellipse(fx + cell * 0.24, fy - cell * 0.42, cell * 0.17, cell * 0.09, -0.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.beginPath(); ctx.arc(fx - cell * 0.13, fy - cell * 0.08, cell * 0.1, 0, Math.PI * 2); ctx.fill();
+            // snake
+            snake.forEach(function (p, i) {
+              var t = i / Math.max(snake.length - 1, 1);
+              ctx.fillStyle = i === 0 ? '#5ee88a' : 'rgb(' + Math.round(61 - t * 25) + ',' + Math.round(220 - t * 60) + ',' + Math.round(116 - t * 30) + ')';
+              var pad = i === 0 ? cell * 0.04 : cell * (0.07 + t * 0.1);
+              var x0 = p.x * cell + pad, y0 = p.y * cell + pad, sz = cell - pad * 2;
+              ctx.beginPath();
+              var r = sz * 0.35;
+              ctx.moveTo(x0 + r, y0);
+              ctx.arcTo(x0 + sz, y0, x0 + sz, y0 + sz, r);
+              ctx.arcTo(x0 + sz, y0 + sz, x0, y0 + sz, r);
+              ctx.arcTo(x0, y0 + sz, x0, y0, r);
+              ctx.arcTo(x0, y0, x0 + sz, y0, r);
+              ctx.closePath(); ctx.fill();
+              if (i === 0) {
+                var ex = dir.x, ey = dir.y;
+                var px = -ey, py = ex;
+                ctx.fillStyle = '#17351f';
+                [-1, 1].forEach(function (side) {
+                  ctx.beginPath();
+                  ctx.arc(fx0(p, cell) + ex * cell * 0.14 + px * side * cell * 0.17,
+                          fy0(p, cell) + ey * cell * 0.14 + py * side * cell * 0.17,
+                          cell * 0.085, 0, Math.PI * 2);
+                  ctx.fill();
+                });
+              }
+            });
+            function fx0(p, c) { return (p.x + 0.5) * c; }
+            function fy0(p, c) { return (p.y + 0.5) * c; }
+            if (!alive) {
+              ctx.fillStyle = 'rgba(10,20,14,0.55)';
+              ctx.fillRect(0, 0, dim.w, dim.w);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '700 ' + Math.round(dim.w * 0.09) + 'px Fredoka, sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('Game over', dim.w / 2, dim.w / 2 - dim.w * 0.05);
+              ctx.font = '800 ' + Math.round(dim.w * 0.045) + 'px Nunito, sans-serif';
+              ctx.fillText(score + (score === 1 ? ' apple' : ' apples') + ' — tap Restart', dim.w / 2, dim.w / 2 + dim.w * 0.05);
+            }
+          }
+          function step() {
+            dir = nextDir;
+            var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+            var hitWall = head.x < 0 || head.y < 0 || head.x >= GRID || head.y >= GRID;
+            var hitSelf = snake.some(function (p) { return p.x === head.x && p.y === head.y; });
+            if (hitWall || hitSelf) {
+              alive = false; running = false;
+              Sound.gameOver();
+              startBtn.textContent = '▶ Start';
+              $('snake-status').textContent = 'Game over — ' + score + (score === 1 ? ' apple' : ' apples') + '. Restart and beat it!';
+              draw();
+              return;
+            }
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+              score++; updateScore(); placeFood();
+              Sound.eat(score % 5 === 0);
+              $('snake-status').textContent = score % 5 === 0 ? score + ' apples — getting speedy!' : '';
+            } else {
+              snake.pop();
+            }
+            draw();
+          }
+          function loop(t) {
+            if (!running) { raf = null; return; }
+            var interval = Math.max(72, 155 - score * 5);
+            if (t - lastStep >= interval) { lastStep = t; step(); }
+            if (running) raf = requestAnimationFrame(loop); else raf = null;
+          }
+          function setRunning(v) {
+            if (!alive) { reset(); }
+            running = v;
+            if (running) Sound.startJingle(); else Sound.pauseJingle();
+            startBtn.textContent = running ? '⏸ Pause' : '▶ Start';
+            if (running) {
+              $('snake-status').textContent = '';
+              lastStep = performance.now();
+              if (!raf) raf = requestAnimationFrame(loop);
+            }
+          }
+          function steer(x, y) {
+            if (dir.x === -x && dir.y === -y) return;
+            nextDir = { x: x, y: y };
+            if (alive && !running && activeGame === 'snake') setRunning(true);
+          }
+          startBtn.addEventListener('click', function () { setRunning(!running); });
+          $('btn-snake-restart').addEventListener('click', function () { Sound.ensure(); reset(); setRunning(true); });
+          document.querySelectorAll('.dpad button[data-dir]').forEach(function (b) {
+            b.addEventListener('pointerdown', function (e) {
+              e.preventDefault();
+              var d = b.getAttribute('data-dir');
+              if (d === 'up') steer(0, -1);
+              if (d === 'down') steer(0, 1);
+              if (d === 'left') steer(-1, 0);
+              if (d === 'right') steer(1, 0);
+            });
+          });
+          var touchStart = null;
+          canvas.addEventListener('touchstart', function (e) {
+            touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }, { passive: true });
+          canvas.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+          canvas.addEventListener('touchend', function (e) {
+            if (!touchStart) return;
+            var dx = e.changedTouches[0].clientX - touchStart.x;
+            var dy = e.changedTouches[0].clientY - touchStart.y;
+            touchStart = null;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+            if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? 1 : -1, 0);
+            else steer(0, dy > 0 ? 1 : -1);
+          });
+          window.addEventListener('resize', function () { if (activeGame === 'snake') draw(); });
+          reset();
+          return {
+            draw: draw, steer: steer,
+            pause: function () {
+              if (running) { running = false; startBtn.textContent = '▶ Start'; }
+            }
+          };
+        })();
+
+        /* ================= COUNTING ================= */
+        var Counting = (function () {
+          var WORDS = ['zero', 'one', 'two', 'three', 'four', 'five'];
+          var OBJECTS = [
+            { name: 'apple', plural: 'apples' },
+            { name: 'star', plural: 'stars' },
+            { name: 'balloon', plural: 'balloons' },
+            { name: 'fish', plural: 'fish' },
+            { name: 'flower', plural: 'flowers' }
+          ];
+          var COLOURS = ['#ff5a5f', '#3a86ff', '#2ec46b', '#ffc531', '#8b5cf6', '#ff8c42', '#ff70a6'];
+          var mode = 'count';           /* rounds alternate: count, then add */
+          var obj = OBJECTS[0], total = 0, counted = 0;
+          var a = 1, b = 1, answer = 2, wrongCount = 0, locked = false;
+
+          function objectSVG(type, hex) {
+            var stroke = ' stroke="#1c1c3d" stroke-width="3.5" stroke-linejoin="round"';
+            var inner = '';
+            if (type === 'apple') {
+              inner = '<path d="M50 34 C42 24 24 24 17 38 C10 52 18 78 32 87 C40 92 46 88 50 88 C54 88 60 92 68 87 C82 78 90 52 83 38 C76 24 58 24 50 34 Z" fill="' + hex + '"' + stroke + '/>' +
+                '<path d="M50 32 q1 -12 9 -18" fill="none" stroke="#7a4a2b" stroke-width="5" stroke-linecap="round"/>' +
+                '<path d="M59 14 q14 -8 20 2 q-11 9 -20 -2 Z" fill="#2ec46b"' + stroke + '/>' +
+                '<ellipse cx="34" cy="50" rx="7" ry="11" fill="rgba(255,255,255,0.45)" transform="rotate(-18 34 50)"/>';
+            } else if (type === 'star') {
+              inner = '<path d="M50 7 L61.8 38.2 L95 39.6 L68.6 60.4 L77.6 92.4 L50 74 L22.4 92.4 L31.4 60.4 L5 39.6 L38.2 38.2 Z" fill="' + hex + '"' + stroke + '/>' +
+                '<circle cx="42" cy="48" r="3.4" fill="#1c1c3d"/><circle cx="58" cy="48" r="3.4" fill="#1c1c3d"/>' +
+                '<path d="M42 58 q8 7 16 0" fill="none" stroke="#1c1c3d" stroke-width="3.5" stroke-linecap="round"/>';
+            } else if (type === 'balloon') {
+              inner = '<ellipse cx="50" cy="38" rx="30" ry="34" fill="' + hex + '"' + stroke + '/>' +
+                '<path d="M45 72 h10 l-5 9 Z" fill="' + hex + '"' + stroke + '/>' +
+                '<path d="M50 81 q-7 6 0 11 q7 5 0 8" fill="none" stroke="#1c1c3d" stroke-width="3" stroke-linecap="round"/>' +
+                '<ellipse cx="38" cy="26" rx="7" ry="12" fill="rgba(255,255,255,0.5)" transform="rotate(-16 38 26)"/>';
+            } else if (type === 'fish') {
+              inner = '<path d="M14 50 C30 28 52 20 70 30 L90 14 L84 50 L90 86 L70 70 C52 80 30 72 14 50 Z" fill="' + hex + '"' + stroke + '/>' +
+                '<circle cx="34" cy="44" r="4.5" fill="#1c1c3d"/>' +
+                '<path d="M22 58 q7 6 14 1" fill="none" stroke="#1c1c3d" stroke-width="3.5" stroke-linecap="round"/>' +
+                '<path d="M52 32 q8 18 0 36" fill="none" stroke="rgba(28,28,61,0.35)" stroke-width="4" stroke-linecap="round"/>';
+            } else { /* flower */
+              var petals = '';
+              for (var i = 0; i < 5; i++) {
+                var ang = (i / 5) * Math.PI * 2 - Math.PI / 2;
+                petals += '<circle cx="' + (50 + Math.cos(ang) * 24).toFixed(1) + '" cy="' + (50 + Math.sin(ang) * 24).toFixed(1) + '" r="19" fill="' + hex + '"' + stroke + '/>';
+              }
+              inner = petals + '<circle cx="50" cy="50" r="16" fill="#ffc531"' + stroke + '/>' +
+                '<circle cx="45" cy="48" r="2.6" fill="#1c1c3d"/><circle cx="55" cy="48" r="2.6" fill="#1c1c3d"/>' +
+                '<path d="M44 54 q6 5 12 0" fill="none" stroke="#1c1c3d" stroke-width="3" stroke-linecap="round"/>';
+            }
+            return '<svg viewBox="0 0 100 100" aria-hidden="true">' + inner + '</svg>';
+          }
+
+          function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+
+          function newRound() {
+            locked = false; wrongCount = 0; counted = 0;
+            obj = OBJECTS[rand(OBJECTS.length)];
+            var display = $('count-display');
+            display.classList.remove('celebrate');
+            display.innerHTML = '';
+            $('count-answers').innerHTML = '';
+            $('count-status').textContent = '';
+            if (mode === 'count') {
+              total = 2 + rand(4); /* 2..5 */
+              $('count-prompt').textContent = 'Tap each ' + obj.name + ' and count!';
+              var cols = shuffle(COLOURS.slice());
+              for (var i = 0; i < total; i++) {
+                (function (hex) {
+                  var btn = document.createElement('button');
+                  btn.type = 'button';
+                  btn.className = 'count-obj';
+                  btn.setAttribute('aria-label', obj.name + ' — tap to count');
+                  btn.innerHTML = objectSVG(obj.name, hex) + '<span class="num-badge"></span>';
+                  btn.addEventListener('click', function () { tapCount(btn); });
+                  display.appendChild(btn);
+                })(cols[i % cols.length]);
+              }
+            } else {
+              answer = 2 + rand(4);              /* sum 2..5 */
+              a = 1 + rand(answer - 1);          /* 1..answer-1 */
+              b = answer - a;
+              $('count-prompt').innerHTML = a + ' + ' + b + ' = <span class="sum-q">?</span>';
+              var cols2 = shuffle(COLOURS.slice());
+              display.appendChild(sumGroup(a, cols2[0]));
+              display.appendChild(sign('+'));
+              display.appendChild(sumGroup(b, cols2[1]));
+              display.appendChild(sign('='));
+              var q = sign('?'); q.className += ' sum-q';
+              display.appendChild(q);
+              buildAnswers();
+            }
+          }
+          function sign(text) {
+            var s = document.createElement('span');
+            s.className = 'sum-sign';
+            s.textContent = text;
+            s.setAttribute('aria-hidden', 'true');
+            return s;
+          }
+          function sumGroup(n, hex) {
+            var g = document.createElement('span');
+            g.className = 'sum-group';
+            g.setAttribute('aria-label', n + ' ' + (n === 1 ? obj.name : obj.plural));
+            for (var i = 0; i < n; i++) {
+              var d = document.createElement('span');
+              d.className = 'sum-obj';
+              d.innerHTML = objectSVG(obj.name, hex);
+              g.appendChild(d);
+            }
+            return g;
+          }
+          function buildAnswers() {
+            var choices = [answer];
+            var offsets = shuffle([-2, -1, 1, 2]);
+            for (var i = 0; i < offsets.length && choices.length < 3; i++) {
+              var v = answer + offsets[i];
+              if (v >= 1 && v <= 5 && choices.indexOf(v) === -1) choices.push(v);
+            }
+            shuffle(choices);
+            var box = $('count-answers');
+            choices.forEach(function (v) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'answer-btn';
+              btn.setAttribute('aria-label', 'Answer ' + v);
+              var dots = '';
+              for (var d = 0; d < v; d++) dots += '<i></i>';
+              btn.innerHTML = v + '<span class="dots" aria-hidden="true">' + dots + '</span>';
+              btn.addEventListener('click', function () { chooseAnswer(btn, v); });
+              box.appendChild(btn);
+            });
+          }
+
+          function tapCount(btn) {
+            if (locked || btn.classList.contains('counted')) return;
+            Sound.ensure();
+            counted++;
+            btn.classList.add('counted');
+            btn.querySelector('.num-badge').textContent = counted;
+            btn.setAttribute('aria-label', obj.name + ' number ' + counted);
+            Sound.pop(480 + counted * 110);
+            speak(cap(WORDS[counted]) + '!');
+            $('count-status').textContent = counted + (counted < total ? '…' : '');
+            if (counted === total) {
+              locked = true;
+              $('count-display').classList.add('celebrate');
+              $('count-status').textContent = '🎉 ' + total + ' ' + obj.plural + '!';
+              burstIn($('count-area'));
+              setTimeout(function () {
+                Sound.fanfare();
+                speak('You counted ' + total + ' ' + obj.plural + '! Well done!');
+              }, 650);
+              setTimeout(function () { mode = 'add'; newRound(); }, 2600);
+            }
+          }
+
+          function chooseAnswer(btn, v) {
+            if (locked) return;
+            Sound.ensure();
+            if (v === answer) {
+              locked = true;
+              btn.classList.add('right');
+              $('count-display').classList.add('celebrate');
+              $('count-prompt').textContent = a + ' + ' + b + ' = ' + answer;
+              $('count-status').textContent = '🎉 Yes! ' + a + ' plus ' + b + ' is ' + answer + '!';
+              Sound.fanfare();
+              speak(a + ' plus ' + b + ' equals ' + answer + '! Well done!');
+              burstIn($('count-area'));
+              setTimeout(function () { mode = 'count'; newRound(); }, 2700);
+            } else {
+              wrongCount++;
+              btn.classList.remove('wrong');
+              void btn.offsetWidth;
+              btn.classList.add('wrong');
+              Sound.boop();
+              $('count-status').textContent = 'Nearly! Count them all, then tap again.';
+              if (wrongCount >= 2) {
+                document.querySelectorAll('#count-answers .answer-btn').forEach(function (o) {
+                  if (o.getAttribute('aria-label') === 'Answer ' + answer) o.classList.add('hint');
+                });
+              }
+            }
+          }
+
+          $('btn-count-hear').addEventListener('click', function () {
+            if (!Sound.enabled) Sound.setEnabled(true);
+            Sound.ensure();
+            if (mode === 'count') speak('Tap each ' + obj.name + ' and count with me!');
+            else speak('What is ' + a + ' plus ' + b + '?');
+          });
+          newRound();
+          return {
+            answerKey: function (n) {
+              var btns = document.querySelectorAll('#count-answers .answer-btn');
+              for (var i = 0; i < btns.length; i++) {
+                if (btns[i].getAttribute('aria-label') === 'Answer ' + n) { btns[i].click(); return; }
+              }
+            }
+          };
+        })();
+
+        /* ================= keyboard ================= */
+        document.addEventListener('keydown', function (e) {
+          if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey) {
+            Sound.setEnabled(!Sound.enabled);
+            return;
+          }
+          if (activeGame === 'counting' && e.key >= '1' && e.key <= '5') {
+            Counting.answerKey(parseInt(e.key, 10));
+          }
+          if (e.repeat && activeGame === 'snake') { /* allow held steering */ }
+          if (activeGame === 'car') {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); Car.key(true, 'faster'); }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); Car.key(true, 'slower'); }
+          } else if (activeGame === 'snake') {
+            var k = e.key.toLowerCase();
+            if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); Snake.steer(0, -1); }
+            if (e.key === 'ArrowDown' || k === 's') { e.preventDefault(); Snake.steer(0, 1); }
+            if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); Snake.steer(-1, 0); }
+            if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); Snake.steer(1, 0); }
+            if (e.key === ' ') { e.preventDefault(); $('btn-snake-start').click(); }
+          }
+        });
+        document.addEventListener('keyup', function (e) {
+          if (activeGame === 'car') {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') Car.key(false, 'faster');
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') Car.key(false, 'slower');
+          }
+        });
+
+        Car.start();
+      })();
+    </script>
+  </body>
+</html>
